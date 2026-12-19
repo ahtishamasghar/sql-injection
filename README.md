@@ -11,8 +11,8 @@ A local Flask + MySQL/MariaDB web application demonstrating **SQL Injection** vs
 
 ## Setup & Run (PowerShell)
 ```powershell
-git clone https://github.com/ahtishamasghar/sqli-demo-lab.git
-cd sqli-demo-lab
+git clone https://github.com/ahtishamasghar/sql-injection.git
+cd sql-injection
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install flask mysql-connector-python
@@ -39,8 +39,8 @@ Open `http://127.0.0.1:5000/` in your browser.
 
 ## Setup & Run (Command Prompt / CMD)
 ```cmd
-git clone https://github.com/ahtishamasghar/sqli-demo-lab.git
-cd sqli-demo-lab
+git clone https://github.com/ahtishamasghar/sql-injection.git
+cd sql-injection
 python -m venv .venv
 .venv\Scripts\activate.bat
 pip install flask mysql-connector-python
