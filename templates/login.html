@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MA Industries — Employee Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% if portal_user %}has-top-sql-bar{% endif %}">
+    {% if portal_user %}
+    <div class="top-sql-bar bar-{{ auth_type }}">
+        <div class="top-sql-inner">
+            <div class="top-sql-header">
+                <div class="top-sql-meta">
+                    <span class="top-sql-label">Executed SQL Query</span>
+                    <span class="top-sql-badge badge-{{ auth_type }}">
+                        <span class="top-sql-dot"></span>
+                        {% if auth_type == 'secure' %}Secure &bull; Parameterized{% else %}SQLi Bypass &bull; Unprotected{% endif %}
+                    </span>
+                </div>
+                <button type="button" class="top-sql-copy" onclick="navigator.clipboard.writeText(document.getElementById('sqlQueryText').innerText); this.innerText='Copied!'; setTimeout(() => this.innerText='Copy SQL', 1500);">Copy SQL</button>
+            </div>
+            <div class="top-sql-code-wrap">
+                <span class="top-sql-prompt">SQL&gt;</span>
+                <pre id="sqlQueryText" class="top-sql-code">{{ ran_query }}</pre>
+            </div>
+        </div>
+    </div>
+
+    <main class="wrapper wrapper-wide">
+        <div class="card {% if auth_type == 'secure' %}mode-secure{% else %}mode-vulnerable{% endif %}">
+            <div class="dash-topbar">
+                <div class="dash-user">
+                    <div class="dash-avatar">MA</div>
+                    <div>
+                        <div class="dash-user-name">
+                            Logged in as {{ portal_user.username }}
+                            <span class="role-badge role-{{ portal_user.role }}">{{ portal_user.role }}</span>
+                        </div>
+                        <div class="dash-user-meta">
+                            MA Industries Internal Portal &bull;
+                            {% if auth_type == 'secure' %}Secure Login{% else %}SQL Injection Bypass{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('logout') }}" class="btn-logout">Sign Out</a>
+            </div>
+
+            <div class="confidential-banner">
+                CONFIDENTIAL &mdash; Authorized for <strong>{{ portal_user.username }}</strong> only. Do not share externally.
+            </div>
+
+            {% if portal_user.role == 'admin' %}
+                <div class="dash-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Q4 Operating Reserve</div>
+                        <div class="stat-value">PKR 18,450,000</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Monthly Payroll Total</div>
+                        <div class="stat-value">PKR 4,920,000</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Security Audit Status</div>
+                        <div class="stat-value">Pending Q1 Review</div>
+                    </div>
+                </div>
+
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Confidential Record</th>
+                            <th>Classification</th>
+                            <th>Value / Reference</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Executive Bank Account (Primary)</td>
+                            <td>Restricted</td>
+                            <td><code>PK00-MAIN-XXXX-8841</code></td>
+                        </tr>
+                        <tr>
+                            <td>Supplier Contract — Raw Materials</td>
+                            <td>Confidential</td>
+                            <td>Ref: <code>MA-SUP-2026-09</code></td>
+                        </tr>
+                        <tr>
+                            <td>Internal ERP Backup Key Hint</td>
+                            <td>Admin Only</td>
+                            <td><code>vault-prod-sargodha-01</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            {% elif portal_user.role == 'finance' %}
+                <div class="dash-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Corporate Treasury Balance</div>
+                        <div class="stat-value">PKR {{ "{:,}".format(finance_balance) }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Daily Transfer Limit</div>
+                        <div class="stat-value">PKR {{ "{:,}".format(daily_limit) }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Account Reference</div>
+                        <div class="stat-value">PK00-MAIN-XXXX-4410</div>
+                    </div>
+                </div>
+
+                {% if transfer_notice %}
+                <div class="alert alert-success">
+                    <strong>Transfer Successful:</strong> PKR <strong>{{ "{:,}".format(transfer_notice.amount) }}</strong> sent to <code>{{ transfer_notice.recipient }}</code> ({{ transfer_notice.note }}).
+                </div>
+                {% endif %}
+
+                {% if transfer_error %}
+                <div class="alert alert-fail">
+                    <strong>Transfer Failed:</strong> {{ transfer_error }}
+                </div>
+                {% endif %}
+
+                <div class="transfer-panel">
+                    <h3>Transfer Money</h3>
+                    <form method="POST" action="{{ url_for('portal') }}">
+                        <div class="transfer-grid">
+                            <div class="form-group">
+                                <label for="recipient">Recipient Account / Email</label>
+                                <input type="text" id="recipient" name="recipient" placeholder="PK00-XXXX-1234" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount (PKR)</label>
+                                <input type="text" id="amount" name="amount" placeholder="e.g. 50000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="note">Reference Note</label>
+                                <input type="text" id="note" name="note" placeholder="Invoice # or memo">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn">Send Transfer</button>
+                    </form>
+                </div>
+
+                {% if transfers %}
+                <div class="transfer-panel">
+                    <h3>Recent Transfers</h3>
+                    <table class="dash-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Recipient</th>
+                                <th>Amount</th>
+                                <th>Reference</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in transfers %}
+                            <tr>
+                                <td>{{ tx.time }}</td>
+                                <td><code>{{ tx.recipient }}</code></td>
+                                <td><strong>PKR {{ "{:,}".format(tx.amount) }}</strong></td>
+                                <td>{{ tx.note }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+
+            {% elif portal_user.role == 'confidential' %}
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Secret Company Document</th>
+                            <th>Classification</th>
+                            <th>Reference ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Project Falcon — R&amp;D Hardware Blueprints</td>
+                            <td><span class="doc-badge">Top Secret</span></td>
+                            <td><code>MA-RND-2026-01</code></td>
+                        </tr>
+                        <tr>
+                            <td>Board Minutes — Q1 2027 Acquisition Strategy</td>
+                            <td><span class="doc-badge">Top Secret</span></td>
+                            <td><code>MA-BRD-2026-14</code></td>
+                        </tr>
+                        <tr>
+                            <td>Internal Penetration Test Findings (Unpatched)</td>
+                            <td><span class="doc-badge">Restricted</span></td>
+                            <td><code>MA-SEC-2026-07</code></td>
+                        </tr>
+                        <tr>
+                            <td>Vendor Pricing &amp; Margin Matrix (2026–2027)</td>
+                            <td><span class="doc-badge">Confidential</span></td>
+                            <td><code>MA-FIN-2026-22</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            {% else %}
+                <div class="dash-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Employee ID</div>
+                        <div class="stat-value">MA-EMP-0{{ portal_user.id }}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Monthly Net Salary</div>
+                        <div class="stat-value">PKR {% if portal_user.id == 2 %}92,500{% else %}86,000{% endif %}</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Assigned Shift</div>
+                        <div class="stat-value">{% if portal_user.id == 2 %}Morning (08:00–16:00){% else %}Afternoon (14:00–22:00){% endif %}</div>
+                    </div>
+                </div>
+
+                <table class="dash-table">
+                    <thead>
+                        <tr>
+                            <th>Personal Record</th>
+                            <th>Classification</th>
+                            <th>Detail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Direct Deposit Account</td>
+                            <td>Private</td>
+                            <td><code>PK00-USER-XXXX-00{{ portal_user.id }}9</code></td>
+                        </tr>
+                        <tr>
+                            <td>HR Notice</td>
+                            <td>Internal</td>
+                            <td>Annual safety compliance renewal due Jan 15, 2027</td>
+                        </tr>
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+
+        <p class="footer">&copy; 2026 MA Industries &bull; Local Security Lab (127.0.0.1)</p>
+    </main>
+    {% else %}
+    <main class="wrapper">
+        <div class="card mode-secure">
+            <div class="info-widget">
+                <button type="button" class="info-btn" aria-label="Security details">i</button>
+                <div class="info-tooltip secure">
+                    <strong>Unified Login Check</strong>
+                    Legitimate credentials authenticate via parameterized queries (<code>auth_secure.py</code>). Crafted SQL payloads trigger the vulnerable check (<code>auth_vulnerable.py</code>) for demonstration.
+                </div>
+            </div>
+
+            <div class="brand-header">
+                <div class="logo-mark">MA</div>
+                <h1>MA Industries</h1>
+                <p>Employee Portal Sign In</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="username">Work Email</label>
+                    <input type="text" id="username" name="username" placeholder="name@maindustries.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrap">
+                        <input type="password" id="password" name="password" placeholder="Enter your password">
+                        <button type="button" class="toggle-pw" aria-label="Show password" onclick="const pw = document.getElementById('password'); const isPw = pw.type === 'password'; pw.type = isPw ? 'text' : 'password'; this.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password'); this.innerHTML = isPw ? '<svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24&quot;/><line x1=&quot;1&quot; y1=&quot;1&quot; x2=&quot;23&quot; y2=&quot;23&quot;/></svg>' : '<svg width=&quot;18&quot; height=&quot;18&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z&quot;/><circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/></svg>';">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+        </div>
+
+        <p class="footer">&copy; 2026 MA Industries &bull; Local Security Lab (127.0.0.1)</p>
+    </main>
+
+    {% if popup %}
+    <div class="modal-backdrop">
+        <div class="modal-card modal-{{ popup.kind }}">
+            <div class="modal-icon">
+                {% if popup.kind == 'secure' %}&#10003;{% elif popup.kind == 'sqli' %}!{% else %}&#10005;{% endif %}
+            </div>
+            <h2 class="modal-title">{{ popup.title }}</h2>
+            <p class="modal-message">{{ popup.message }}</p>
+
+            {% if popup.kind == 'secure' %}
+                <a href="{{ url_for('portal') }}" class="modal-btn modal-btn-secure">Continue to Portal</a>
+            {% elif popup.kind == 'sqli' %}
+                <a href="{{ url_for('portal') }}" class="modal-btn modal-btn-sqli">Continue to Page</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="modal-btn modal-btn-error">Try Again</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% endif %}
+</body>
+</html>
