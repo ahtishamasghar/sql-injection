@@ -9,27 +9,15 @@ A local Flask + MySQL/MariaDB web application that demonstrates **SQL Injection*
 > **Local educational lab only (`127.0.0.1`).**
 
 ## Prerequisites (Windows)
-Install any missing tools from PowerShell or CMD using `winget`, then **close and reopen** the terminal:
-```powershell
+Install any missing tools from **Command Prompt (CMD)** using `winget`, then **close and reopen** CMD:
+```cmd
 winget install -e --id Python.Python.3.13
 winget install -e --id Git.Git
 winget install -e --id MariaDB.Server
 ```
 *(During MariaDB setup, remember the `root` password you choose. You can also use XAMPP instead of standalone MariaDB if you prefer a GUI.)*
 
-## Run with PowerShell
-```powershell
-cd $HOME\Desktop
-git clone https://github.com/ahtishamasghar/sql-injection.git
-cd sql-injection
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-mysql -u root -p < schema.sql
-python app.py
-```
-
-## Run with Command Prompt (CMD)
+## Run on Windows (Command Prompt / CMD)
 ```cmd
 cd %USERPROFILE%\Desktop
 git clone https://github.com/ahtishamasghar/sql-injection.git
@@ -40,7 +28,21 @@ pip install -r requirements.txt
 mysql -u root -p < schema.sql
 python app.py
 ```
+*(If `mysql` is not recognized in CMD, import `schema.sql` using phpMyAdmin, MySQL Shell, or XAMPP Shell.)*
+
+## Run on Linux (Debian / Ubuntu / Kali)
+```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv mariadb-server
+sudo systemctl start mariadb
+cd ~/Desktop
+git clone https://github.com/ahtishamasghar/sql-injection.git
+cd sql-injection
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+sudo mariadb < schema.sql
+python app.py
+```
 
 Open `http://127.0.0.1:5000/` in your browser.
-
-*(If `mysql` is not recognized in your terminal, import `schema.sql` using phpMyAdmin, MySQL Shell, or XAMPP Shell.)*
