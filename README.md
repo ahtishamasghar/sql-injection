@@ -19,6 +19,7 @@ winget install -e --id MariaDB.Server
 
 ## Run with PowerShell
 ```powershell
+cd $HOME\Desktop
 git clone https://github.com/ahtishamasghar/sql-injection.git
 cd sql-injection
 python -m venv .venv
@@ -30,6 +31,7 @@ python app.py
 
 ## Run with Command Prompt (CMD)
 ```cmd
+cd %USERPROFILE%\Desktop
 git clone https://github.com/ahtishamasghar/sql-injection.git
 cd sql-injection
 python -m venv .venv
