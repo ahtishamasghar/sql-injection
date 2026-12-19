@@ -7,10 +7,11 @@ def vulnerable_login(username, password):
         f"WHERE username = '{username}' AND password = '{password}'"
     )
     conn = get_connection()
-    cursor = conn.cursor(dictionary=True, buffered=True)
+    cursor = conn.cursor()
     try:
         cursor.execute(query)
-        user = cursor.fetchone()
+        row = cursor.fetchone()
+        user = dict(row) if row else None
         return user, query, None
     except Exception as exc:
         return None, query, str(exc)
