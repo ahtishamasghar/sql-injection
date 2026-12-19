@@ -9,7 +9,11 @@ A local Flask + MySQL/MariaDB web application that demonstrates **SQL Injection*
 > **Local educational lab only (`127.0.0.1`).**
 
 ## Prerequisites (Windows)
-1. **Python 3** (check "Add Python to PATH" during installation)
+1. **Python 3** — if not installed, run this in PowerShell or CMD, then **close and reopen** the terminal:
+```powershell
+winget install -e --id Python.Python.3.13
+```
+   *(Or download from `python.org/downloads` and check **"Add Python to PATH"** during installation.)*
 2. **MariaDB** or **MySQL** (standalone server or XAMPP with MySQL started)
 3. **Git**
 
